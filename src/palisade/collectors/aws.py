@@ -121,6 +121,7 @@ class AwsCollector:
                 record["policy"] = None
             record["acl_grants"] = s3.get_bucket_acl(Bucket=name).get("Grants", [])
             record["versioning"] = s3.get_bucket_versioning(Bucket=name).get("Status")
+            record["access_logging_enabled"] = "LoggingEnabled" in s3.get_bucket_logging(Bucket=name)
             try:
                 record["encryption"] = s3.get_bucket_encryption(Bucket=name)["ServerSideEncryptionConfiguration"][
                     "Rules"
