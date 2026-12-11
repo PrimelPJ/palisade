@@ -129,6 +129,7 @@ Suppressed findings still appear in JSON and SARIF output (as SARIF `suppression
 | AWS-S3-002 | medium | 2.1.1 | Bucket policy does not deny non-TLS requests | auto |
 | AWS-S3-003 | low | 2.1.3 | Versioning disabled | auto |
 | AWS-S3-004 | critical | 2.1.4 | Bucket publicly readable or writable via policy or ACL | auto |
+| AWS-S3-005 | low | 2.1.2 | Server access logging disabled | manual |
 | AWS-IAM-001 | critical | 1.5 | Root account without MFA | manual |
 | AWS-IAM-002 | high | 1.10 | Console user without MFA | manual |
 | AWS-IAM-003 | medium | 1.14 | Access key older than 90 days | manual |
