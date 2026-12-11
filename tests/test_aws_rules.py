@@ -127,3 +127,12 @@ def test_default_sg_with_rules(session):
     assert "AWS-EC2-002" in rules
     assert "AWS-CT-001" in rules
     assert "AWS-IAM-006" in rules
+
+
+def test_access_logging_disabled_is_detected(hardened):
+    session, _ = hardened
+    rules, _ = active_rules(session)
+    assert "AWS-S3-005" not in rules
+    session.client("s3").put_bucket_logging(Bucket=APP_BUCKET, BucketLoggingStatus={})
+    _, result = active_rules(session)
+    assert [f.resource_id for f in result.active if f.rule_id == "AWS-S3-005"] == [APP_BUCKET]

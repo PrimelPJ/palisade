@@ -10,7 +10,7 @@ from palisade.scanner import load_suppressions, scan
 
 def test_rule_ids_are_unique_and_documented():
     rules = all_rules()
-    assert len({r.id for r in rules}) == len(rules) == 29
+    assert len({r.id for r in rules}) == len(rules) == 32
     for r in rules:
         assert r.cis and r.remediation and r.title
 
