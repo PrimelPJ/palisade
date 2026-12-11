@@ -76,6 +76,27 @@ def build_baseline(session: boto3.session.Session) -> dict[str, str]:
         )
         s3.put_bucket_policy(Bucket=bucket, Policy=_tls_policy(bucket))
 
+    # Server access logs for both buckets go to the log bucket, which must let the S3 logging service write.
+    log_policy = json.loads(_tls_policy(LOG_BUCKET))
+    log_policy["Statement"].insert(
+        0,
+        {
+            "Sid": "AllowS3ServerAccessLogs",
+            "Effect": "Allow",
+            "Principal": {"Service": "logging.s3.amazonaws.com"},
+            "Action": ["s3:PutObject"],
+            "Resource": f"arn:aws:s3:::{LOG_BUCKET}/*",
+        },
+    )
+    s3.put_bucket_policy(Bucket=LOG_BUCKET, Policy=json.dumps(log_policy))
+    for bucket in (LOG_BUCKET, APP_BUCKET):
+        s3.put_bucket_logging(
+            Bucket=bucket,
+            BucketLoggingStatus={
+                "LoggingEnabled": {"TargetBucket": LOG_BUCKET, "TargetPrefix": f"s3-access/{bucket}/"},
+            },
+        )
+
     trail_arn = ct.create_trail(
         Name=TRAIL,
         S3BucketName=LOG_BUCKET,
