@@ -11,7 +11,26 @@ from palisade.registry import rule
 AWS = Provider.AWS
 OPEN_CIDRS_V4 = {"0.0.0.0/0"}
 OPEN_CIDRS_V6 = {"::/0"}
-ADMIN_PORTS = {21: "FTP", 22: "SSH", 23: "Telnet", 3389: "RDP", 5985: "WinRM", 5986: "WinRM-HTTPS"}
+ADMIN_PORTS = {
+    21: "FTP",
+    22: "SSH",
+    23: "Telnet",
+    3389: "RDP",
+    5985: "WinRM",
+    5986: "WinRM-HTTPS",
+    1433: "MSSQL",
+    1521: "OracleDB",
+    3306: "MySQL",
+    5432: "PostgreSQL",
+    27017: "MongoDB",
+    6379: "Redis",
+    9200: "Elasticsearch",
+    11211: "Memcached",
+    445: "SMB",
+    2049: "NFS",
+    2375: "Docker",
+    2376: "Docker-TLS",
+}
 PAB_FLAGS = ("BlockPublicAcls", "IgnorePublicAcls", "BlockPublicPolicy", "RestrictPublicBuckets")
 PUBLIC_GRANTEES = (
     "http://acs.amazonaws.com/groups/global/AllUsers",
@@ -115,6 +134,20 @@ def s3_public(bucket: dict[str, Any], resources: dict[str, Any]) -> Iterator[str
             uri = grant.get("Grantee", {}).get("URI")
             if uri in PUBLIC_GRANTEES:
                 yield f"ACL grants {grant.get('Permission')} to {uri.rsplit('/', 1)[-1]}"
+
+
+@rule(
+    id="AWS-S3-005",
+    title="S3 bucket server access logging is disabled",
+    severity=Severity.LOW,
+    provider=AWS,
+    resource_type="s3_bucket",
+    cis="2.1.2",
+    remediation="Enable server access logging and direct logs to a separate audit bucket.",
+)
+def s3_access_logging(bucket: dict[str, Any], _: dict[str, Any]) -> Iterator[str]:
+    if not bucket.get("access_logging_enabled"):
+        yield "Server access logging is disabled; bucket access cannot be audited after a breach"
 
 
 # ---- IAM --------------------------------------------------------------------
